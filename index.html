@@ -1,0 +1,1042 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>安安小医生数学诊所</title>
+  <style>
+    :root {
+      --pink: #ff7ab6;
+      --pink-soft: #ffe0ef;
+      --pink-pale: #fff3f8;
+      --rose: #e84f94;
+      --mint: #73d7be;
+      --lemon: #ffe38a;
+      --sky: #8bd3ff;
+      --ink: #4b2d3d;
+      --white: #fffafc;
+      --shadow: 0 18px 40px rgba(205, 83, 137, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Arial Rounded MT Bold", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 14%, rgba(255, 255, 255, 0.9) 0 5%, transparent 6%),
+        radial-gradient(circle at 86% 10%, rgba(255, 224, 239, 0.9) 0 7%, transparent 8%),
+        linear-gradient(145deg, #fff8fb 0%, #ffd7ea 48%, #ffeef6 100%);
+      overflow-x: hidden;
+    }
+
+    .app {
+      width: min(1120px, 100%);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 10px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 14px;
+      background: rgba(255, 250, 252, 0.78);
+      border: 2px solid rgba(255, 122, 182, 0.28);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.35rem, 2.2vw, 2rem);
+      line-height: 1.1;
+      letter-spacing: 0;
+      color: #d93f88;
+    }
+
+    .subtitle {
+      margin: 3px 0 0;
+      font-size: 0.92rem;
+      color: #7d4b65;
+    }
+
+    .restart {
+      appearance: none;
+      border: 0;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: white;
+      background: linear-gradient(135deg, var(--rose), var(--pink));
+      box-shadow: 0 10px 20px rgba(232, 79, 148, 0.32);
+      cursor: pointer;
+      transition: transform 150ms ease, filter 150ms ease;
+      flex: 0 0 auto;
+    }
+
+    .restart:hover,
+    .medicine:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.03);
+    }
+
+    .restart:active,
+    .medicine:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .restart svg {
+      width: 23px;
+      height: 23px;
+    }
+
+    .game {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(280px, 0.75fr);
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .clinic,
+    .panel {
+      background: rgba(255, 250, 252, 0.84);
+      border: 2px solid rgba(255, 122, 182, 0.25);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .clinic {
+      min-height: 430px;
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      grid-template-rows: 1fr auto;
+      isolation: isolate;
+    }
+
+    .wall {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(255, 122, 182, 0.13) 1px, transparent 1px) 0 0 / 42px 42px,
+        linear-gradient(rgba(255, 122, 182, 0.10) 1px, transparent 1px) 0 0 / 42px 42px;
+      z-index: -2;
+    }
+
+    .floor {
+      position: absolute;
+      left: -4%;
+      right: -4%;
+      bottom: -8%;
+      height: 35%;
+      background: linear-gradient(180deg, #ffe8f3, #ffc9e2);
+      border-top: 4px solid rgba(255, 122, 182, 0.22);
+      border-radius: 50% 50% 0 0 / 18% 18% 0 0;
+      z-index: -1;
+    }
+
+    .window {
+      position: absolute;
+      top: 24px;
+      right: 28px;
+      width: 106px;
+      height: 82px;
+      border-radius: 8px;
+      background: linear-gradient(180deg, #a7e2ff, #f2fbff);
+      border: 7px solid white;
+      box-shadow: inset 0 0 0 2px rgba(139, 211, 255, 0.45), 0 8px 16px rgba(139, 211, 255, 0.24);
+    }
+
+    .window::before,
+    .window::after {
+      content: "";
+      position: absolute;
+      background: white;
+    }
+
+    .window::before {
+      width: 7px;
+      inset: 0 auto 0 50%;
+      transform: translateX(-50%);
+    }
+
+    .window::after {
+      height: 7px;
+      inset: 50% 0 auto 0;
+      transform: translateY(-50%);
+    }
+
+    .cross-sign {
+      position: absolute;
+      top: 26px;
+      left: 28px;
+      width: 78px;
+      height: 78px;
+      border-radius: 8px;
+      background: white;
+      box-shadow: 0 12px 22px rgba(232, 79, 148, 0.16);
+    }
+
+    .cross-sign::before,
+    .cross-sign::after {
+      content: "";
+      position: absolute;
+      background: var(--pink);
+      border-radius: 4px;
+      inset: 29px 16px;
+    }
+
+    .cross-sign::after {
+      inset: 16px 29px;
+    }
+
+    .scene {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: end;
+      gap: 6px;
+      padding: 94px 22px 12px;
+    }
+
+    .character {
+      min-width: 0;
+      display: grid;
+      justify-items: center;
+      gap: 6px;
+      position: relative;
+    }
+
+    .name-tag {
+      min-width: 132px;
+      text-align: center;
+      background: white;
+      border: 2px solid rgba(255, 122, 182, 0.24);
+      border-radius: 999px;
+      padding: 6px 11px;
+      color: #8a4867;
+      font-size: 0.92rem;
+      box-shadow: 0 8px 18px rgba(232, 79, 148, 0.14);
+    }
+
+    .avatar {
+      width: min(225px, 35vw);
+      max-height: 265px;
+      filter: drop-shadow(0 16px 16px rgba(126, 69, 97, 0.18));
+    }
+
+    .patient .avatar {
+      transform-origin: 50% 88%;
+      animation: breathe 2.8s ease-in-out infinite;
+    }
+
+    @keyframes breathe {
+      0%, 100% {
+        transform: translateY(0) rotate(-0.5deg);
+      }
+      50% {
+        transform: translateY(-5px) rotate(0.8deg);
+      }
+    }
+
+    .speech {
+      min-height: 50px;
+      margin: 0 16px 14px;
+      padding: 9px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      border-radius: 8px;
+      background: white;
+      border: 2px solid rgba(255, 122, 182, 0.24);
+      font-size: clamp(1rem, 1.7vw, 1.22rem);
+      color: #7d3d5d;
+      box-shadow: 0 10px 24px rgba(232, 79, 148, 0.15);
+    }
+
+    .panel {
+      padding: 12px;
+      display: grid;
+      gap: 10px;
+      align-content: start;
+    }
+
+    .progress-wrap {
+      display: grid;
+      gap: 7px;
+    }
+
+    .progress-title {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.94rem;
+      color: #7d4b65;
+    }
+
+    .hearts {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .heart {
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      background: #fff;
+      border: 2px solid rgba(255, 122, 182, 0.22);
+      color: #ffbdd7;
+      font-size: clamp(1.05rem, 2.2vw, 1.38rem);
+    }
+
+    .heart.done {
+      color: #e63f88;
+      background: #fff0f7;
+      border-color: rgba(232, 79, 148, 0.35);
+    }
+
+    .question-box {
+      padding: 12px;
+      border-radius: 8px;
+      background: linear-gradient(180deg, #fff, #fff3f8);
+      border: 2px solid rgba(255, 122, 182, 0.22);
+      text-align: center;
+    }
+
+    .question-label {
+      color: #8a4867;
+      font-size: 0.92rem;
+      margin-bottom: 6px;
+    }
+
+    .question {
+      font-size: clamp(2.05rem, 5.3vw, 3.35rem);
+      line-height: 1;
+      color: #d93f88;
+      letter-spacing: 0;
+    }
+
+    .medicines {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .medicine {
+      min-height: 108px;
+      border: 0;
+      border-radius: 8px;
+      padding: 5px 4px;
+      cursor: pointer;
+      background: transparent;
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      transition: transform 150ms ease, filter 150ms ease;
+    }
+
+    .bottle {
+      width: 62px;
+      height: 92px;
+      position: relative;
+      border-radius: 22px 22px 16px 16px;
+      background: var(--bottle-color, var(--mint));
+      box-shadow: inset 0 -10px 0 rgba(0, 0, 0, 0.08), 0 10px 18px rgba(126, 69, 97, 0.16);
+      border: 4px solid rgba(255, 255, 255, 0.72);
+    }
+
+    .bottle::before {
+      content: "";
+      position: absolute;
+      width: 30px;
+      height: 22px;
+      left: 50%;
+      top: -18px;
+      transform: translateX(-50%);
+      border-radius: 9px 9px 2px 2px;
+      background: var(--bottle-color, var(--mint));
+      border: 4px solid rgba(255, 255, 255, 0.72);
+      border-bottom: 0;
+    }
+
+    .bottle::after {
+      content: "";
+      position: absolute;
+      width: 22px;
+      height: 10px;
+      left: 50%;
+      top: -28px;
+      transform: translateX(-50%);
+      border-radius: 6px;
+      background: #fff;
+      box-shadow: 0 3px 0 rgba(126, 69, 97, 0.08);
+    }
+
+    .answer {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -45%);
+      min-width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.88);
+      border: 2px solid rgba(255, 255, 255, 0.96);
+      color: #76405d;
+      font-size: 1.45rem;
+    }
+
+    .message {
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: #fff;
+      border: 2px solid rgba(255, 122, 182, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #7d4b65;
+      font-size: 0.96rem;
+    }
+
+    .result {
+      position: fixed;
+      inset: 0;
+      display: none;
+      place-items: center;
+      padding: 22px;
+      background: rgba(255, 211, 232, 0.72);
+      backdrop-filter: blur(8px);
+      z-index: 10;
+    }
+
+    .result.show {
+      display: grid;
+    }
+
+    .result-box {
+      width: min(560px, 100%);
+      padding: 28px;
+      border-radius: 8px;
+      background: #fffafc;
+      text-align: center;
+      border: 3px solid rgba(255, 122, 182, 0.35);
+      box-shadow: 0 26px 60px rgba(205, 83, 137, 0.28);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .result-title {
+      margin: 0 0 10px;
+      color: #d93f88;
+      font-size: clamp(2rem, 8vw, 4.5rem);
+      line-height: 1.08;
+      letter-spacing: 0;
+    }
+
+    .result-text {
+      margin: 0 0 22px;
+      font-size: 1.2rem;
+      color: #7d4b65;
+    }
+
+    .play-again {
+      appearance: none;
+      border: 0;
+      border-radius: 999px;
+      padding: 14px 22px;
+      color: white;
+      background: linear-gradient(135deg, var(--rose), var(--pink));
+      font-size: 1.1rem;
+      cursor: pointer;
+      box-shadow: 0 12px 22px rgba(232, 79, 148, 0.28);
+    }
+
+    .confetti {
+      position: absolute;
+      width: 12px;
+      height: 18px;
+      border-radius: 4px;
+      background: var(--c);
+      left: var(--x);
+      top: -22px;
+      animation: fall var(--t) linear infinite;
+      transform: rotate(var(--r));
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(430px) rotate(calc(var(--r) + 240deg));
+      }
+    }
+
+    footer {
+      text-align: center;
+      color: #8a4867;
+      font-size: 0.86rem;
+      line-height: 1.1;
+    }
+
+    @media (max-width: 820px) {
+      .app {
+        padding: 10px;
+        gap: 8px;
+      }
+
+      header {
+        align-items: flex-start;
+      }
+
+      .game {
+        grid-template-columns: 1fr;
+      }
+
+      .clinic {
+        min-height: 360px;
+      }
+
+      .scene {
+        padding: 84px 12px 10px;
+      }
+
+      .window {
+        width: 88px;
+        height: 70px;
+        top: 20px;
+        right: 22px;
+      }
+
+      .cross-sign {
+        width: 64px;
+        height: 64px;
+        top: 22px;
+        left: 20px;
+      }
+
+      .cross-sign::before {
+        inset: 24px 12px;
+      }
+
+      .cross-sign::after {
+        inset: 12px 24px;
+      }
+
+      .avatar {
+        width: min(185px, 43vw);
+      }
+    }
+
+    @media (max-width: 520px) {
+      header {
+        padding: 13px;
+      }
+
+      .subtitle {
+        font-size: 0.92rem;
+      }
+
+      .clinic {
+        min-height: 330px;
+      }
+
+      .name-tag {
+        min-width: 110px;
+        font-size: 0.88rem;
+      }
+
+      .speech {
+        margin-inline: 12px;
+      }
+
+      .medicines {
+        gap: 7px;
+      }
+
+      .bottle {
+        width: 56px;
+        height: 84px;
+      }
+
+      .answer {
+        min-width: 40px;
+        height: 40px;
+        font-size: 1.45rem;
+      }
+    }
+
+    @media (max-width: 820px) and (max-height: 650px) {
+      body {
+        overflow: hidden;
+      }
+
+      .app {
+        height: 100vh;
+        min-height: 0;
+        padding: 6px;
+        gap: 5px;
+        grid-template-rows: auto 1fr;
+      }
+
+      header {
+        padding: 6px 8px;
+      }
+
+      h1 {
+        font-size: 1.08rem;
+      }
+
+      .subtitle,
+      footer {
+        display: none;
+      }
+
+      .restart {
+        width: 34px;
+        height: 34px;
+      }
+
+      .restart svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      .game {
+        min-height: 0;
+        grid-template-rows: minmax(0, 0.94fr) auto;
+        gap: 5px;
+      }
+
+      .clinic {
+        min-height: 0;
+      }
+
+      .window {
+        width: 54px;
+        height: 42px;
+        top: 8px;
+        right: 11px;
+        border-width: 4px;
+      }
+
+      .window::before {
+        width: 4px;
+      }
+
+      .window::after {
+        height: 4px;
+      }
+
+      .cross-sign {
+        width: 42px;
+        height: 42px;
+        top: 10px;
+        left: 11px;
+      }
+
+      .cross-sign::before {
+        inset: 16px 8px;
+      }
+
+      .cross-sign::after {
+        inset: 8px 16px;
+      }
+
+      .scene {
+        padding: 48px 8px 4px;
+        gap: 2px;
+      }
+
+      .character {
+        gap: 2px;
+      }
+
+      .avatar {
+        width: min(106px, 37vw);
+        max-height: 126px;
+      }
+
+      .name-tag {
+        min-width: 74px;
+        padding: 3px 7px;
+        font-size: 0.72rem;
+        border-width: 1px;
+      }
+
+      .speech {
+        min-height: 30px;
+        margin: 0 8px 6px;
+        padding: 5px 8px;
+        font-size: 0.78rem;
+        border-width: 1px;
+      }
+
+      .panel {
+        padding: 6px;
+        gap: 5px;
+      }
+
+      .progress-wrap {
+        gap: 4px;
+      }
+
+      .progress-title {
+        font-size: 0.78rem;
+      }
+
+      .hearts {
+        gap: 4px;
+      }
+
+      .heart {
+        max-height: 26px;
+        font-size: 0.9rem;
+        border-width: 1px;
+      }
+
+      .question-box {
+        padding: 6px;
+        border-width: 1px;
+      }
+
+      .question-label {
+        margin-bottom: 2px;
+        font-size: 0.72rem;
+      }
+
+      .question {
+        font-size: 1.75rem;
+      }
+
+      .medicines {
+        gap: 4px;
+      }
+
+      .medicine {
+        min-height: 62px;
+        padding: 2px;
+      }
+
+      .bottle {
+        width: 42px;
+        height: 58px;
+        border-width: 3px;
+        border-radius: 16px 16px 10px 10px;
+      }
+
+      .bottle::before {
+        width: 22px;
+        height: 14px;
+        top: -12px;
+        border-width: 3px;
+      }
+
+      .bottle::after {
+        width: 17px;
+        height: 7px;
+        top: -19px;
+      }
+
+      .answer {
+        min-width: 28px;
+        height: 28px;
+        font-size: 1rem;
+        border-width: 1px;
+      }
+
+      .message {
+        min-height: 28px;
+        padding: 4px 7px;
+        font-size: 0.76rem;
+        border-width: 1px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div>
+        <h1>安安小医生数学诊所</h1>
+        <p class="subtitle">选出正确的药水答案，帮 5 位病人恢复健康。</p>
+      </div>
+      <button class="restart" type="button" id="restart" aria-label="重新开始">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M4 12a8 8 0 1 0 2.34-5.66M4 4v6h6"/>
+        </svg>
+      </button>
+    </header>
+
+    <section class="game" aria-label="数学治疗小游戏">
+      <div class="clinic">
+        <div class="wall"></div>
+        <div class="floor"></div>
+        <div class="window" aria-hidden="true"></div>
+        <div class="cross-sign" aria-hidden="true"></div>
+
+        <div class="scene">
+          <div class="character doctor">
+            <svg class="avatar" viewBox="0 0 280 330" role="img" aria-label="可爱的小医生">
+              <ellipse cx="140" cy="305" rx="82" ry="15" fill="rgba(126, 69, 97, .18)"/>
+              <path d="M86 126c-21 11-36 37-34 67l7 78c2 23 21 39 44 39h75c23 0 42-16 44-39l7-78c2-30-13-56-34-67z" fill="#fff"/>
+              <path d="M92 136c-16 14-25 35-23 58l7 73c1 13 12 24 25 24h78c13 0 24-11 25-24l7-73c2-23-7-44-23-58" fill="#fff8fb" stroke="#f4a8c9" stroke-width="5"/>
+              <path d="M112 130v89l28-28 28 28v-89z" fill="#ffd4e8" stroke="#f4a8c9" stroke-width="4"/>
+              <circle cx="140" cy="85" r="57" fill="#ffd8c8"/>
+              <path d="M84 85c5-43 32-66 63-65 35 1 58 25 61 66-26-4-55-21-78-43-9 20-24 34-46 42z" fill="#7f4b69"/>
+              <circle cx="118" cy="87" r="6" fill="#4b2d3d"/>
+              <circle cx="162" cy="87" r="6" fill="#4b2d3d"/>
+              <path d="M123 115c11 10 24 10 35 0" fill="none" stroke="#b84c76" stroke-width="5" stroke-linecap="round"/>
+              <path d="M101 44h78l9 34H92z" fill="#fff" stroke="#f4a8c9" stroke-width="5" stroke-linejoin="round"/>
+              <path d="M140 48v24M128 60h24" stroke="#ff6aaa" stroke-width="8" stroke-linecap="round"/>
+              <path d="M87 188c-31 17-50 36-55 66" fill="none" stroke="#ffd8c8" stroke-width="18" stroke-linecap="round"/>
+              <path d="M193 188c31 17 50 36 55 66" fill="none" stroke="#ffd8c8" stroke-width="18" stroke-linecap="round"/>
+              <circle cx="31" cy="259" r="12" fill="#ffd8c8"/>
+              <circle cx="249" cy="259" r="12" fill="#ffd8c8"/>
+              <path d="M118 251h44" stroke="#ff7ab6" stroke-width="9" stroke-linecap="round"/>
+              <path d="M140 229v44" stroke="#ff7ab6" stroke-width="9" stroke-linecap="round"/>
+            </svg>
+            <div class="name-tag">安安医生</div>
+          </div>
+
+          <div class="character patient">
+            <svg class="avatar" id="patientSvg" viewBox="0 0 280 330" role="img" aria-label="等待治疗的小病人">
+              <ellipse cx="140" cy="306" rx="78" ry="14" fill="rgba(126, 69, 97, .16)"/>
+              <path d="M80 176c0-39 27-69 60-69s60 30 60 69v70c0 35-25 59-60 59s-60-24-60-59z" fill="var(--patient-clothes, #8bd3ff)" stroke="#fff" stroke-width="6"/>
+              <circle cx="140" cy="90" r="56" fill="var(--patient-skin, #ffd2bf)"/>
+              <path d="M89 84c2-35 24-62 55-62 36 0 55 27 58 63-22-2-47-14-65-31-10 14-25 25-48 30z" fill="var(--patient-hair, #8f5b75)"/>
+              <circle cx="119" cy="91" r="6" fill="#4b2d3d"/>
+              <circle cx="161" cy="91" r="6" fill="#4b2d3d"/>
+              <path id="patientMouth" d="M123 121c11-8 23-8 34 0" fill="none" stroke="#b84c76" stroke-width="5" stroke-linecap="round"/>
+              <circle cx="101" cy="105" r="9" fill="#ffabc8" opacity=".75"/>
+              <circle cx="179" cy="105" r="9" fill="#ffabc8" opacity=".75"/>
+              <path d="M93 194c-22 20-34 37-42 65" fill="none" stroke="var(--patient-skin, #ffd2bf)" stroke-width="17" stroke-linecap="round"/>
+              <path d="M187 194c22 20 34 37 42 65" fill="none" stroke="var(--patient-skin, #ffd2bf)" stroke-width="17" stroke-linecap="round"/>
+              <circle cx="48" cy="263" r="11" fill="var(--patient-skin, #ffd2bf)"/>
+              <circle cx="232" cy="263" r="11" fill="var(--patient-skin, #ffd2bf)"/>
+              <path d="M105 218h70" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".72"/>
+            </svg>
+            <div class="name-tag" id="patientName">甜甜病人</div>
+          </div>
+        </div>
+
+        <div class="speech" id="speech">医生，我需要一瓶正确答案的药水。</div>
+      </div>
+
+      <aside class="panel">
+        <div class="progress-wrap">
+          <div class="progress-title">
+            <span>今日治疗</span>
+            <strong id="score">0 / 5</strong>
+          </div>
+          <div class="hearts" id="hearts" aria-label="治疗进度"></div>
+        </div>
+
+        <div class="question-box">
+          <div class="question-label">药方上的数学题</div>
+          <div class="question" id="question">1 + 1</div>
+        </div>
+
+        <div class="medicines" id="medicines" aria-label="药水答案"></div>
+        <div class="message" id="message">安安医生，选一瓶药水吧。</div>
+      </aside>
+    </section>
+
+    <footer>十以内加减法练习，每次 5 题。</footer>
+  </main>
+
+  <div class="result" id="result" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+    <div class="result-box" id="resultBox">
+      <h2 class="result-title" id="resultTitle">安安你太棒了</h2>
+      <p class="result-text">5 位病人都被你治好啦。</p>
+      <button class="play-again" type="button" id="playAgain">再治疗一次</button>
+    </div>
+  </div>
+
+  <script>
+    const TOTAL_PATIENTS = 5;
+    const patientNames = ["甜甜病人", "豆豆病人", "小米病人", "乐乐病人", "朵朵病人", "圆圆病人"];
+    const patientLooks = [
+      { clothes: "#8bd3ff", skin: "#ffd2bf", hair: "#8f5b75" },
+      { clothes: "#73d7be", skin: "#ffe0cf", hair: "#70455e" },
+      { clothes: "#ffe38a", skin: "#f7c5ad", hair: "#7a4c38" },
+      { clothes: "#c7b7ff", skin: "#ffd6bd", hair: "#5f446d" },
+      { clothes: "#ff9fc9", skin: "#ffe1d0", hair: "#8a6045" }
+    ];
+    const bottleColors = ["#73d7be", "#ffe38a", "#8bd3ff"];
+
+    const state = {
+      cured: 0,
+      answer: 0,
+      locked: false
+    };
+
+    const heartsEl = document.querySelector("#hearts");
+    const scoreEl = document.querySelector("#score");
+    const questionEl = document.querySelector("#question");
+    const medicinesEl = document.querySelector("#medicines");
+    const messageEl = document.querySelector("#message");
+    const speechEl = document.querySelector("#speech");
+    const resultEl = document.querySelector("#result");
+    const resultBoxEl = document.querySelector("#resultBox");
+    const patientNameEl = document.querySelector("#patientName");
+    const patientSvgEl = document.querySelector("#patientSvg");
+    const patientMouthEl = document.querySelector("#patientMouth");
+
+    function randomInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function shuffle(items) {
+      return [...items].sort(() => Math.random() - 0.5);
+    }
+
+    function makeProblem() {
+      const isAddition = Math.random() > 0.45;
+      if (isAddition) {
+        const a = randomInt(0, 10);
+        const b = randomInt(0, 10 - a);
+        return { text: `${a} + ${b}`, answer: a + b };
+      }
+
+      const a = randomInt(0, 10);
+      const b = randomInt(0, a);
+      return { text: `${a} - ${b}`, answer: a - b };
+    }
+
+    function makeChoices(answer) {
+      const choices = new Set([answer]);
+      while (choices.size < 3) {
+        choices.add(Math.max(0, Math.min(10, answer + randomInt(-3, 3))));
+        if (choices.size < 3) {
+          choices.add(randomInt(0, 10));
+        }
+      }
+      return shuffle([...choices]).slice(0, 3);
+    }
+
+    function renderHearts() {
+      heartsEl.innerHTML = "";
+      for (let i = 0; i < TOTAL_PATIENTS; i += 1) {
+        const heart = document.createElement("div");
+        heart.className = `heart${i < state.cured ? " done" : ""}`;
+        heart.textContent = "♥";
+        heartsEl.appendChild(heart);
+      }
+      scoreEl.textContent = `${state.cured} / ${TOTAL_PATIENTS}`;
+    }
+
+    function setPatient(isHappy = false) {
+      const look = patientLooks[state.cured % patientLooks.length];
+      const name = patientNames[state.cured % patientNames.length];
+      patientNameEl.textContent = name;
+      patientSvgEl.style.setProperty("--patient-clothes", look.clothes);
+      patientSvgEl.style.setProperty("--patient-skin", look.skin);
+      patientSvgEl.style.setProperty("--patient-hair", look.hair);
+      patientMouthEl.setAttribute("d", isHappy ? "M122 116c12 12 25 12 37 0" : "M123 121c11-8 23-8 34 0");
+    }
+
+    function renderQuestion() {
+      const problem = makeProblem();
+      state.answer = problem.answer;
+      questionEl.textContent = problem.text;
+      medicinesEl.innerHTML = "";
+
+      makeChoices(problem.answer).forEach((choice, index) => {
+        const button = document.createElement("button");
+        button.className = "medicine";
+        button.type = "button";
+        button.setAttribute("aria-label", `选择答案 ${choice}`);
+        button.dataset.value = String(choice);
+        button.innerHTML = `
+          <span class="bottle" style="--bottle-color: ${bottleColors[index]}">
+            <span class="answer">${choice}</span>
+          </span>
+        `;
+        button.addEventListener("click", () => chooseMedicine(choice));
+        medicinesEl.appendChild(button);
+      });
+    }
+
+    function nextPatient() {
+      state.locked = false;
+      setPatient(false);
+      speechEl.textContent = "医生，我需要一瓶正确答案的药水。";
+      messageEl.textContent = "安安医生，选一瓶药水吧。";
+      renderQuestion();
+      renderHearts();
+    }
+
+    function chooseMedicine(choice) {
+      if (state.locked) return;
+
+      if (choice !== state.answer) {
+        messageEl.textContent = "再看看药方，正确答案一定在这里。";
+        speechEl.textContent = "这瓶还不太对，我相信安安医生。";
+        return;
+      }
+
+      state.locked = true;
+      state.cured += 1;
+      renderHearts();
+      setPatient(true);
+      messageEl.textContent = "治疗成功！";
+      speechEl.textContent = "谢谢安安医生，我感觉好多啦。";
+
+      window.setTimeout(() => {
+        if (state.cured >= TOTAL_PATIENTS) {
+          showResult();
+        } else {
+          nextPatient();
+        }
+      }, 900);
+    }
+
+    function showResult() {
+      resultEl.classList.add("show");
+      resultBoxEl.querySelectorAll(".confetti").forEach((piece) => piece.remove());
+      const colors = ["#ff7ab6", "#73d7be", "#ffe38a", "#8bd3ff", "#c7b7ff"];
+      for (let i = 0; i < 28; i += 1) {
+        const piece = document.createElement("span");
+        piece.className = "confetti";
+        piece.style.setProperty("--c", colors[i % colors.length]);
+        piece.style.setProperty("--x", `${randomInt(4, 96)}%`);
+        piece.style.setProperty("--t", `${randomInt(220, 380) / 100}s`);
+        piece.style.setProperty("--r", `${randomInt(0, 180)}deg`);
+        resultBoxEl.appendChild(piece);
+      }
+    }
+
+    function startGame() {
+      state.cured = 0;
+      state.locked = false;
+      resultEl.classList.remove("show");
+      nextPatient();
+    }
+
+    document.querySelector("#restart").addEventListener("click", startGame);
+    document.querySelector("#playAgain").addEventListener("click", startGame);
+    resultEl.addEventListener("click", (event) => {
+      if (event.target === resultEl) startGame();
+    });
+
+    startGame();
+  </script>
+</body>
+</html>
